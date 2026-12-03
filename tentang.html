@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tentang — Jejak Puncak</title>
+<meta name="description" content="Siapa di balik ransel ini.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="tentang">
+<div class="curtain" id="curtain"></div>
+<main>
+  <section class="sec" style="padding-top:clamp(140px,18vw,200px)">
+    <div class="wrap about">
+      <div class="about-pic" data-reveal="mask" id="pic"></div>
+      <div>
+        <div class="eyebrow" data-reveal>Tentang</div>
+        <h2 data-split id="title"></h2>
+        <div class="prose" id="bio" data-stagger="120"></div>
+        <blockquote class="quote" data-reveal id="quote"></blockquote>
+
+        <div class="eyebrow" data-reveal>Yang selalu di ransel</div>
+        <div class="gear" id="gear" data-stagger="50"></div>
+
+        <div class="eyebrow" data-reveal>Beberapa catatan awal</div>
+        <div class="firsts" id="firsts" style="margin-top:18px" data-stagger="100"></div>
+
+        <div class="eyebrow" data-reveal style="margin-bottom:18px">Mari ngobrol</div>
+        <div class="contact" id="contact" data-stagger="90"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, HIKES, nf, url, ph, fmtDate, scene, stats } = JP;
+  const S = stats();
+  const asc = [...HIKES].sort((a, b) => a.date.localeCompare(b.date));
+  const me = { slug: "ttg", name: PROFILE.name, hue: 30, elevation: 3000 };
+  $("#pic").innerHTML = `<div class="ph" style="position:relative">${PROFILE.photo ? JP.img(PROFILE.photo, PROFILE.name) : `<div class="sc">${scene(me, { mode: "dawn", v: 2 })}</div>`}</div><span class="tagline">${PROFILE.location} · sejak ${PROFILE.since}</span>`;
+  $("#title").innerHTML = `Halo, aku <em>${PROFILE.name}</em>.`;
+  $("#bio").innerHTML = PROFILE.bio.map(p => `<p>${p}</p>`).join("");
+  $("#quote").textContent = PROFILE.quote;
+  $("#gear").innerHTML = PROFILE.gear.map(g => `<span>${g}</span>`).join("");
+  const f = asc[0], l = asc[asc.length - 1];
+  $("#firsts").innerHTML = [
+    ["Gunung pertama", f.name, fmtDate(f.date), f],
+    ["Pendakian terbaru", l.name, fmtDate(l.date), l],
+    ["Puncak tertinggi", S.hi.name, `${nf(S.hi.elevation)} mdpl`, S.hi],
+    ["Total jarak", `${nf(S.dist)} km`, `${S.total} gunung`, null]
+  ].map(([t, b, s, h]) => `<${h ? `a href="${url(h)}"` : "div"} data-cursor="${h ? "Buka" : ""}"><span class="mono muted">${t}</span><b>${b}</b><span class="muted">${s}</span></${h ? "a" : "div"}>`).join("");
+  $("#contact").innerHTML = [
+    ["Email", "mailto:" + PROFILE.email, PROFILE.email],
+    ["Instagram", PROFILE.instagram, "↗"],
+    ["GitHub", PROFILE.github, "↗"]
+  ].map(([t, h, s]) => `<a href="${h}" ${h.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${t}<span>${s}</span></a>`).join("");
+  JP.observe();
+})();
+</script>
+</body>
+</html>

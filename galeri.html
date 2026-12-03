@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galeri — Jejak Puncak</title>
+<meta name="description" content="Kumpulan bingkai dari ketinggian.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="galeri">
+<div class="curtain" id="curtain"></div>
+<main>
+  <header class="page-top">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>Kumpulan bingkai</div>
+      <h1 data-split style="margin-top:18px">Gale<em>ri</em></h1>
+      <p data-reveal style="--d:300">Momen yang tertangkap di sepanjang jalur. Klik sebuah bingkai untuk melihatnya penuh, lalu geser dengan panah keyboard.</p>
+    </div>
+    <div class="count" id="bigCount" aria-hidden="true"></div>
+  </header>
+  <section class="wrap" style="padding-bottom:clamp(80px,12vw,160px)">
+    <div class="tools" data-reveal><div class="chips" id="chips"></div></div>
+    <div class="mosaic" id="mosaic"></div>
+    <p class="note" id="note"></p>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, $$, HIKES, byDate, nf, pad, visual, shots, shotItem } = JP;
+  const all = byDate.flatMap(h => shots(h));
+  $("#bigCount").textContent = pad(all.length);
+  let cur = "all", view = all;
+  $("#chips").innerHTML = `<button class="chip on" data-f="all">Semua</button>` + byDate.map(h => `<button class="chip" data-f="${h.slug}">${h.name}</button>`).join("");
+  const render = () => {
+    view = cur === "all" ? all : all.filter(s => s.h.slug === cur);
+    $("#mosaic").innerHTML = view.map((s, i) => `<figure class="tile" style="--i:${i}" data-i="${i}" data-cursor="Lihat"><div class="ph">${visual(s.h, { v: s.v })}</div><figcaption class="cap"><b>${s.h.name}</b><span>${nf(s.h.elevation)} mdpl · ${new Date(s.h.date + "T00:00").getFullYear()}${s.cap ? " · " + s.cap : ""}</span></figcaption></figure>`).join("");
+  };
+  $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; $$("#chips .chip").forEach(c => c.classList.toggle("on", c === b)); cur = b.dataset.f; render(); });
+  $("#mosaic").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) JP.lbOpen(view.map(shotItem), +t.dataset.i); });
+  const anyPhoto = HIKES.some(h => h.photos.length);
+  $("#note").textContent = anyPhoto ? "" : "Saat ini yang tampil adalah ilustrasi otomatis. Tambahkan foto aslimu lewat data.js dan semuanya akan berganti.";
+  render();
+  JP.observe();
+})();
+</script>
+</body>
+</html>

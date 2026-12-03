@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ekspedisi — Jejak Puncak</title>
+<meta name="description" content="Semua gunung yang pernah didaki.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="ekspedisi">
+<div class="curtain" id="curtain"></div>
+
+<main>
+  <header class="page-top">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>Arsip lengkap</div>
+      <h1 data-split style="margin-top:18px">Ekspe<em>disi</em></h1>
+      <p data-reveal style="--d:300">Setiap gunung yang pernah kudaki, tersusun rapi. Arahkan kursor ke sebuah nama untuk mengintip pemandangannya.</p>
+    </div>
+    <div class="count" id="bigCount" aria-hidden="true"></div>
+  </header>
+
+  <section class="wrap" style="padding-bottom:clamp(80px,12vw,160px)">
+    <div class="tools" data-reveal>
+      <div class="field"><input id="q" type="search" placeholder="Cari nama, lokasi, jalur…" aria-label="Cari"></div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">Semua</button>
+        <button class="chip" data-f="Mudah">Mudah</button>
+        <button class="chip" data-f="Sedang">Sedang</button>
+        <button class="chip" data-f="Sulit">Sulit</button>
+      </div>
+      <select class="sel" id="sort" aria-label="Urutkan">
+        <option value="date-desc">Terbaru</option><option value="date-asc">Terlama</option>
+        <option value="elev-desc">Tertinggi</option><option value="dist-desc">Terjauh</option><option value="name">A–Z</option>
+      </select>
+      <div class="seg" id="view"><button class="on" data-v="list">Daftar</button><button data-v="grid">Kisi</button></div>
+    </div>
+    <div id="out"></div>
+  </section>
+</main>
+<div class="float-prev" id="fp"></div>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, $$, HIKES, nf, pad, url, visual, ph, fmtDate, fine, reduce } = JP;
+  const st = { q: "", f: "all", s: "date-desc", v: "list" };
+  $("#bigCount").textContent = pad(HIKES.length);
+  const sorts = {
+    "date-desc": (a, b) => b.date.localeCompare(a.date), "date-asc": (a, b) => a.date.localeCompare(b.date),
+    "elev-desc": (a, b) => b.elevation - a.elevation, "dist-desc": (a, b) => b.distance - a.distance,
+    "name": (a, b) => a.name.localeCompare(b.name)
+  };
+  const fp = $("#fp");
+
+  function render() {
+    const q = st.q.toLowerCase();
+    const list = HIKES.filter(h => (st.f === "all" || h.difficulty === st.f) && (!q || [h.name, h.region, h.province, h.route].join(" ").toLowerCase().includes(q))).sort(sorts[st.s]);
+    const out = $("#out");
+    if (!list.length) { out.innerHTML = `<p class="empty">Tidak ada gunung yang cocok.</p>`; return; }
+    if (st.v === "list") {
+      out.innerHTML = `<div class="rows">${list.map((h, i) => `
+        <a class="row" href="${url(h)}" data-slug="${h.slug}" style="animation:fadeUp .8s var(--ease) both;animation-delay:${i * 60}ms">
+          <span class="n">${pad(i + 1)}</span>
+          <h3>${h.name}</h3>
+          <span class="loc">${h.region}<br>${h.province}</span>
+          <span class="el">${nf(h.elevation)}<small>mdpl · ${new Date(h.date + "T00:00").getFullYear()}</small></span>
+          <span class="ar"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>`).join("")}</div>`;
+      if (fine) $$(".row", out).forEach(r => {
+        const h = HIKES.find(x => x.slug === r.dataset.slug);
+        r.addEventListener("mouseenter", () => { fp.innerHTML = `<div class="ph" style="position:absolute;inset:0">${visual(h, { v: 1 })}</div>`; fp.classList.add("on"); });
+        r.addEventListener("mouseleave", () => fp.classList.remove("on"));
+      });
+    } else {
+      out.innerHTML = `<div class="cards">${list.map((h, i) => `
+        <a class="ccard zoom" href="${url(h)}" data-cursor="Buka" style="animation:fadeUp .8s var(--ease) both;animation-delay:${i * 70}ms">
+          ${ph(h)}<h3>${h.name}</h3><p>${h.region}, ${h.province}</p>
+          <div class="ml"><span>${nf(h.elevation)} mdpl</span><span>${h.distance} km</span><span>${h.difficulty}</span></div>
+        </a>`).join("")}</div>`;
+    }
+  }
+  let px = 0, py = 0, fx = 0, fy = 0, rot = 0;
+  if (fine && !reduce) {
+    addEventListener("mousemove", e => { px = e.clientX; py = e.clientY; }, { passive: true });
+    (function loop() { const ox = fx; fx += (px + 210 - fx) * .12; fy += (py - fy) * .12; rot += ((fx - ox) * .6 - rot) * .1; fp.style.left = fx + "px"; fp.style.top = fy + "px"; fp.style.setProperty("--rot", Math.max(-8, Math.min(8, rot)) + "deg"); requestAnimationFrame(loop); })();
+  }
+  $("#q").addEventListener("input", e => { st.q = e.target.value; render(); });
+  $("#sort").addEventListener("change", e => { st.s = e.target.value; render(); });
+  $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; $$("#chips .chip").forEach(c => c.classList.toggle("on", c === b)); st.f = b.dataset.f; render(); });
+  $("#view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#view button").forEach(c => c.classList.toggle("on", c === b)); st.v = b.dataset.v; fp.classList.remove("on"); render(); });
+  render();
+  JP.observe();
+})();
+</script>
+</body>
+</html>

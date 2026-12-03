@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linimasa — Jejak Puncak</title>
+<meta name="description" content="Perjalanan dari tahun ke tahun.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="linimasa">
+<div class="curtain" id="curtain"></div>
+<main>
+  <header class="page-top">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>Dari tahun ke tahun</div>
+      <h1 data-split style="margin-top:18px">Lini<em>masa</em></h1>
+      <p data-reveal style="--d:300">Dimulai dari satu bukit sabana, tumbuh menjadi sebuah kebiasaan. Gulir untuk menelusuri perjalanannya.</p>
+    </div>
+  </header>
+  <section class="wrap" style="padding-bottom:clamp(60px,10vw,140px)">
+    <div class="tl" id="tl"><div class="tl-line"><i id="fill"></i></div></div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, HIKES, nf, url, ph, fmtDate } = JP;
+  const asc = [...HIKES].sort((a, b) => a.date.localeCompare(b.date));
+  const years = [...new Set(asc.map(h => h.date.slice(0, 4)))];
+  let n = 0, html = "";
+  years.forEach(y => {
+    const list = asc.filter(h => h.date.startsWith(y));
+    html += `<div class="yr" data-reveal><span>${y}</span></div>`;
+    list.forEach(h => {
+      html += `<div class="ev ${n % 2 ? "r" : "l"}" data-reveal><a class="ev-card zoom" href="${url(h)}" data-cursor="Buka">
+        ${ph(h, { v: n % 3 })}
+        <div><span class="mono d">${fmtDate(h.date)}</span><h3>${h.name}</h3><p>${h.story}</p>
+        <div class="mt"><span class="tag">${nf(h.elevation)} mdpl</span><span class="tag">${h.distance} km</span><span class="tag ${h.difficulty}">${h.difficulty}</span></div></div></a></div>`;
+      n++;
+    });
+  });
+  $("#tl").insertAdjacentHTML("beforeend", html);
+  const tl = $("#tl"), fill = $("#fill");
+  JP.onScroll(() => {
+    const r = tl.getBoundingClientRect();
+    fill.parentElement.style.setProperty("--fill", JP.clamp((innerHeight * .55 - r.top) / r.height).toFixed(4));
+    tl.style.setProperty("--fill", JP.clamp((innerHeight * .55 - r.top) / r.height).toFixed(4));
+  });
+  JP.observe();
+})();
+</script>
+</body>
+</html>

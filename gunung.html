@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gunung — Jejak Puncak</title>
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="gunung">
+<div class="curtain" id="curtain"></div>
+<main id="main"></main>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, $$, HIKES, byDate, nf, pad, url, visual, ph, fmtDate, shots, shotItem } = JP;
+  const slug = new URLSearchParams(location.search).get("g");
+  const h = JP.find(slug) || null;
+  const main = $("#main");
+  if (!h) {
+    document.title = "Tidak ditemukan — Jejak Puncak";
+    main.innerHTML = `<header class="page-top"><div class="wrap"><h1>Hilang <em>di kabut</em></h1><p>Gunung yang kamu cari tidak ada di arsip.</p><p><a class="btn solid" href="ekspedisi.html">Lihat semua ekspedisi</a></p></div></header>`;
+    JP.observe(); return;
+  }
+  document.title = `${h.name} — Jejak Puncak`;
+  const i = byDate.indexOf(h);
+  const newer = byDate[i - 1], older = byDate[i + 1];
+  const year = new Date(h.date + "T00:00").getFullYear();
+  const paras = h.journal && h.journal.length ? h.journal : [h.story];
+
+  /* profil ketinggian */
+  const cps = h.checkpoints && h.checkpoints.length > 1 ? h.checkpoints : null;
+  const profile = () => {
+    if (!cps) return "";
+    const W = 800, H = 300, L = 54, R = 40, T = 50, B = 56;
+    const kmMax = Math.max(...cps.map(c => c[2])) || 1;
+    const eMin = Math.min(...cps.map(c => c[1])), eMax = Math.max(...cps.map(c => c[1]));
+    const lo = Math.floor((eMin - 150) / 100) * 100, hi = Math.ceil((eMax + 100) / 100) * 100;
+    const X = km => L + (km / kmMax) * (W - L - R), Y = e => T + (1 - (e - lo) / (hi - lo)) * (H - T - B);
+    const pts = cps.map(c => [X(c[2]), Y(c[1])]);
+    let path = `M${pts[0][0]},${pts[0][1]}`;
+    for (let k = 1; k < pts.length; k++) { const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], cx = (x0 + x1) / 2; path += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`; }
+    const area = `${path} L${pts[pts.length - 1][0]},${H - B} L${pts[0][0]},${H - B}Z`;
+    const grid = [0, .5, 1].map(f => { const e = Math.round((lo + (hi - lo) * f) / 50) * 50, y = Y(e); return `<line class="gl" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="s" x="${L - 10}" y="${y + 4}" text-anchor="end">${nf(e)}</text>`; }).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil ketinggian jalur ${h.route}">
+      <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a65a" stop-opacity=".45"/><stop offset="1" stop-color="#f2a65a" stop-opacity="0"/></linearGradient></defs>
+      ${grid}<path class="area" d="${area}"/><path class="ln" pathLength="1" d="${path}"/>
+      ${cps.map((c, k) => { const [x, y] = pts[k], up = k % 2 === 0; return `<circle class="dot" style="--i:${k}" cx="${x}" cy="${y}" r="6"/><text x="${x}" y="${up ? y - 26 : y + 36}" text-anchor="${k === 0 ? "start" : k === cps.length - 1 ? "end" : "middle"}">${c[0]}</text><text class="s" x="${x}" y="${up ? y - 12 : y + 50}" text-anchor="${k === 0 ? "start" : k === cps.length - 1 ? "end" : "middle"}">${nf(c[1])} MDPL · KM ${c[2]}</text>`; }).join("")}
+      <text class="s" x="${L}" y="${H - 8}">JARAK DARI BASECAMP (KM)</text></svg>`;
+  };
+
+  main.innerHTML = `
+  <section class="d-hero" id="dh">
+    ${ph(h, { v: 0 })}
+    <div class="wrap">
+      <div class="crumb mono" data-reveal><a href="index.html">Beranda</a>/<a href="ekspedisi.html">Ekspedisi</a>/<span>${h.name}</span></div>
+      <h1 data-split>${h.name}</h1>
+      <div class="d-meta" data-reveal style="--d:500"><span class="big">${nf(h.elevation)} mdpl</span><span class="tag ${h.difficulty}">${h.difficulty}</span><span class="tag">${h.region}, ${h.province}</span><span class="tag">${fmtDate(h.date)}</span></div>
+    </div>
+  </section>
+
+  <section class="sec"><div class="wrap d-body">
+    <div>
+      <p class="lead" data-reveal>${h.story}</p>
+      <div class="prose" data-stagger="120">${paras.map(p => `<p>${p}</p>`).join("")}</div>
+    </div>
+    <aside class="facts" data-reveal="right">
+      <h4>Lembar data</h4>
+      <dl>
+        <div><dt>Tanggal</dt><dd>${fmtDate(h.date)}</dd></div>
+        <div><dt>Jalur</dt><dd>${h.route}</dd></div>
+        <div><dt>Jarak</dt><dd>${h.distance} km (PP)</dd></div>
+        <div><dt>Durasi</dt><dd>${h.duration}</dd></div>
+        <div><dt>Tim</dt><dd>${h.companions}</dd></div>
+        <div><dt>Koordinat</dt><dd>${h.lat.toFixed(3)}, ${h.lng.toFixed(3)}</dd></div>
+      </dl>
+      ${h.highlights ? `<ul class="hl">${h.highlights.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+    </aside>
+  </div></section>
+
+  ${cps ? `<section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow" data-reveal>Jalur ${h.route}</div><h2 data-split>Profil <em>ketinggian</em></h2></div></div>
+    <div class="prof" data-reveal>${profile()}</div></div></section>` : ""}
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap sec-head"><div><div class="eyebrow" data-reveal>Bingkai</div><h2 data-split>Galeri <em>${h.name}</em></h2></div><a class="link" href="galeri.html">Semua galeri →</a></div>
+    <div class="gstrip" id="gs"></div>
+  </section>
+
+  <nav class="pager">
+    ${older ? `<a href="${url(older)}" data-cursor="Sebelumnya">${ph(older, { v: 1 })}<span class="mono muted">← Sebelumnya · ${new Date(older.date + "T00:00").getFullYear()}</span><h3>${older.name}</h3></a>` : `<a href="ekspedisi.html"><span class="mono muted">Awal arsip</span><h3>Semua ekspedisi</h3></a>`}
+    ${newer ? `<a href="${url(newer)}" data-cursor="Berikutnya">${ph(newer, { v: 1 })}<span class="mono muted">Berikutnya · ${new Date(newer.date + "T00:00").getFullYear()} →</span><h3>${newer.name}</h3></a>` : `<a href="ekspedisi.html"><span class="mono muted">Terbaru</span><h3>Semua ekspedisi</h3></a>`}
+  </nav>`;
+
+  const items = shots(h);
+  $("#gs").innerHTML = items.map((s, k) => `<div class="ph" data-k="${k}" data-reveal data-cursor="Lihat">${visual(h, { v: k })}</div>`).join("");
+  $("#gs").addEventListener("click", e => { const t = e.target.closest("[data-k]"); if (t) JP.lbOpen(items.map(shotItem), +t.dataset.k); });
+  JP.parallax($("#dh"), { mouse: true });
+  JP.observe();
+})();
+</script>
+</body>
+</html>

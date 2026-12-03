@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peta — Jejak Puncak</title>
+<meta name="description" content="Letak setiap puncak yang pernah didaki.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="peta" data-nofoot>
+<div class="curtain" id="curtain"></div>
+<main class="mapx">
+  <aside class="mp-side">
+    <header><div class="eyebrow">Letak puncak</div><h1>Peta <em style="color:var(--ember)">jejak</em></h1><p class="muted" style="font-size:.92rem">Pilih sebuah gunung dari daftar atau klik penanda di peta. Garis putus-putus menghubungkan pendakian secara berurutan.</p></header>
+    <div id="mlist"></div>
+  </aside>
+  <div id="mapwrap" style="position:relative;min-height:340px"><div id="map"></div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, $$, HIKES, byDate, nf, pad, url, fmtDate } = JP;
+  const asc = [...HIKES].sort((a, b) => a.date.localeCompare(b.date));
+  $("#mlist").innerHTML = byDate.map((h, i) => `<div class="mp-item" data-slug="${h.slug}"><span class="n">${pad(i + 1)}</span><div><h4>${h.name}</h4><p>${h.region}, ${h.province} · ${new Date(h.date + "T00:00").getFullYear()}</p></div><span class="el">${nf(h.elevation)}</span></div>`).join("");
+
+  if (typeof L === "undefined") {
+    $("#map").innerHTML = `<div class="mp-fallback"><div>Peta tidak dapat dimuat.<br><small style="font-family:var(--sans);font-size:.9rem">Periksa koneksi internet, lalu muat ulang halaman.</small></div></div>`;
+    JP.observe(); return;
+  }
+  const map = L.map("map", { zoomControl: true, scrollWheelZoom: true, attributionControl: true });
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 18, subdomains: "abcd", attribution: "© OpenStreetMap · © CARTO" }).addTo(map);
+  const markers = {};
+  asc.forEach(h => {
+    const m = L.marker([h.lat, h.lng], { icon: L.divIcon({ className: "", html: `<div class="pin" id="pin-${h.slug}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
+    m.bindPopup(`<div class="pop"><h3>${h.name}</h3><p>${h.region}, ${h.province}<br>${nf(h.elevation)} mdpl · ${fmtDate(h.date)}</p><a href="${url(h)}">Buka catatan →</a></div>`, { offset: [0, -6] });
+    m.on("click", () => select(h.slug, false));
+    markers[h.slug] = m;
+  });
+  L.polyline(asc.map(h => [h.lat, h.lng]), { color: "#f2a65a", weight: 1.5, opacity: .6, dashArray: "4 8" }).addTo(map);
+  const fit = () => map.fitBounds(L.latLngBounds(asc.map(h => [h.lat, h.lng])).pad(.25));
+  fit();
+  function select(slug, fly = true) {
+    $$(".mp-item").forEach(x => x.classList.toggle("on", x.dataset.slug === slug));
+    $$(".pin").forEach(p => p.classList.toggle("on", p.id === "pin-" + slug));
+    const h = JP.find(slug), m = markers[slug];
+    if (fly) map.flyTo([h.lat, h.lng], 9, { duration: 1.4 });
+    setTimeout(() => m.openPopup(), fly ? 1300 : 0);
+    const it = $(`.mp-item[data-slug="${slug}"]`); if (it) it.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  $("#mlist").addEventListener("click", e => { const it = e.target.closest(".mp-item"); if (it) select(it.dataset.slug); });
+  map.on("popupclose", () => { $$(".mp-item").forEach(x => x.classList.remove("on")); $$(".pin").forEach(p => p.classList.remove("on")); });
+  setTimeout(() => map.invalidateSize(), 300);
+  addEventListener("resize", () => map.invalidateSize());
+  JP.observe();
+})();
+</script>
+</body>
+</html>

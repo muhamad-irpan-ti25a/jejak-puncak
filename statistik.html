@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistik — Jejak Puncak</title>
+<meta name="description" content="Angka di balik perjalanan.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="statistik">
+<div class="curtain" id="curtain"></div>
+<main>
+  <header class="page-top">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>Dalam angka</div>
+      <h1 data-split style="margin-top:18px">Statis<em>tik</em></h1>
+      <p data-reveal style="--d:300">Jarak, ketinggian, dan kebiasaan, dihitung otomatis dari data.js setiap kali kamu menambah gunung baru.</p>
+    </div>
+  </header>
+  <section class="wrap" style="padding-bottom:clamp(80px,12vw,160px);display:grid;gap:26px">
+    <div class="giant" id="giant" data-reveal></div>
+    <div class="chart" data-reveal data-bars><h3>Pendakian per tahun</h3><p>Jumlah gunung yang didaki setiap tahun.</p><div class="cols" id="cols"></div></div>
+    <div class="two">
+      <div class="chart" data-reveal data-bars><h3>Adu tinggi</h3><p>Ketinggian puncak, dari yang tertinggi.</p><div id="elev"></div></div>
+      <div class="chart" data-reveal data-bars><h3>Tingkat kesulitan</h3><p>Sebaran pendakian berdasarkan tingkat.</p><div class="donut" id="donut"></div></div>
+    </div>
+    <div class="chart" data-reveal data-bars><h3>Per provinsi</h3><p>Di mana saja langkah ini tertinggal.</p><div id="prov"></div></div>
+    <div class="recs" id="recs" data-stagger="120"></div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, HIKES, nf, url, ph, fmtDate, stats } = JP;
+  const S = stats();
+  const EVEREST = 8849;
+  $("#giant").innerHTML = [
+    [S.total, "", "Gunung telah didaki", `sejak ${PROFILE.since}`],
+    [S.elev, "<small>m</small>", "Jumlah tinggi semua puncak", `jika ditumpuk, setara ${(S.elev / EVEREST).toLocaleString("id-ID", { maximumFractionDigits: 1 })}× tinggi Everest`],
+    [S.dist, "<small>km</small>", "Total jarak tempuh", `rata-rata ${Math.round(S.dist / S.total)} km per pendakian`],
+    [S.prov, "", "Provinsi dijelajahi", ""]
+  ].map(([n, u, l, f]) => `<div><b data-count="${n}">0${u}</b><span>${l}</span>${f ? `<p class="fun">${f}</p>` : ""}</div>`).join("");
+
+  /* per tahun */
+  const years = {}; const y0 = Math.min(...HIKES.map(h => +h.date.slice(0, 4))), y1 = new Date().getFullYear();
+  for (let y = y0; y <= y1; y++) years[y] = 0;
+  HIKES.forEach(h => years[+h.date.slice(0, 4)]++);
+  const ymax = Math.max(...Object.values(years));
+  $("#cols").innerHTML = Object.entries(years).map(([y, n], i) => `<div class="col ${n ? "" : "z"}"><b>${n || ""}</b><i style="--i:${i}" data-h="${(n / ymax) * 88}"></i><em>${y}</em></div>`).join("");
+
+  /* tinggi */
+  const emax = Math.max(...HIKES.map(h => h.elevation));
+  $("#elev").innerHTML = [...HIKES].sort((a, b) => b.elevation - a.elevation).map((h, i) => `<div class="hb"><span>${h.name}</span><span class="t"><i style="--i:${i}" data-w="${(h.elevation / emax) * 100}"></i></span><span>${nf(h.elevation)}</span></div>`).join("");
+
+  /* donut */
+  const diffs = [["Mudah", "#9db58b"], ["Sedang", "#f2a65a"], ["Sulit", "#ff8c75"]];
+  const R = 80, C = 2 * Math.PI * R; let off = 0;
+  const circles = diffs.map(([k, col]) => {
+    const n = HIKES.filter(h => h.difficulty === k).length, len = (n / HIKES.length) * C;
+    const c = `<circle cx="100" cy="100" r="${R}" stroke="${col}" data-len="${len.toFixed(1)}" style="--len:0;stroke-dashoffset:${(-off).toFixed(1)}"/>`;
+    off += len; return c;
+  }).join("");
+  $("#donut").innerHTML = `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" stroke="#222c28" style="--len:${C}"/>${circles}</svg><ul>${diffs.map(([k, col]) => `<li><i style="background:${col}"></i><span>${k}</span><b style="margin-left:auto;font-family:var(--serif);font-weight:400;font-size:1.4rem;padding-left:20px">${HIKES.filter(h => h.difficulty === k).length}</b></li>`).join("")}</ul>`;
+
+  /* provinsi */
+  const prov = {}; HIKES.forEach(h => prov[h.province] = (prov[h.province] || 0) + 1);
+  const pmax = Math.max(...Object.values(prov));
+  $("#prov").innerHTML = Object.entries(prov).sort((a, b) => b[1] - a[1]).map(([p, n], i) => `<div class="hb" style="grid-template-columns:200px 1fr 50px"><span>${p}</span><span class="t"><i style="--i:${i}" data-w="${(n / pmax) * 100}"></i></span><span>${n}</span></div>`).join("");
+
+  /* rekor */
+  const recs = [
+    ["Puncak tertinggi", S.hi, `${nf(S.hi.elevation)} mdpl`],
+    ["Jarak terjauh", S.far, `${S.far.distance} km`],
+    ["Pendakian pertama", [...HIKES].sort((a, b) => a.date.localeCompare(b.date))[0], null]
+  ];
+  recs[2][2] = fmtDate(recs[2][1].date);
+  $("#recs").innerHTML = recs.map(([t, h, v]) => `<a class="rec zoom" href="${url(h)}" data-cursor="Buka">${ph(h, { v: 2 })}<div class="b"><span class="mono muted">${t}</span><h4>${h.name}</h4><span class="muted">${v}</span></div></a>`).join("");
+
+  JP.observe();
+})();
+</script>
+</body>
+</html>

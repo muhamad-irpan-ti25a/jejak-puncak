@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jurnal — Jejak Puncak</title>
+<meta name="description" content="Catatan dan cerita dari jalur.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+</head>
+<body data-page="jurnal">
+<div class="curtain" id="curtain"></div>
+<main>
+  <header class="page-top">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>Kata-kata dari jalur</div>
+      <h1 data-split style="margin-top:18px">Jur<em>nal</em></h1>
+      <p data-reveal style="--d:300">Foto menyimpan pemandangan, catatan menyimpan rasanya. Pilih sebuah cerita untuk dibaca.</p>
+    </div>
+  </header>
+  <section class="wrap" style="padding-bottom:clamp(80px,12vw,160px)">
+    <div id="feat"></div>
+    <div class="jgrid" id="jg"></div>
+  </section>
+</main>
+
+<div class="reader" id="reader" aria-hidden="true">
+  <div class="reader-bar" id="rbar"></div>
+  <button class="reader-x" id="rx" aria-label="Tutup">✕</button>
+  <div id="rbody"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, $$, byDate, nf, pad, url, ph, visual, fmtDate, find } = JP;
+  const mins = h => Math.max(1, Math.round(((h.journal || [h.story]).join(" ").split(/\s+/).length) / 180));
+  const title = h => `${h.name}: ${h.highlights ? h.highlights[0] : h.route}`;
+  const [f, ...rest] = byDate;
+  $("#feat").innerHTML = `<article class="jfeat" data-slug="${f.slug}" data-cursor="Baca">
+    <div class="zoom" data-reveal="mask">${ph(f, { v: 0 })}</div>
+    <div><div class="jmeta mono" data-reveal><span style="color:var(--ember)">Terbaru</span><span>${fmtDate(f.date)}</span><span>${mins(f)} mnt baca</span></div>
+    <h2 data-split>${title(f)}</h2><p data-reveal>${f.story}</p><span class="link" data-reveal>Baca catatan →</span></div></article>`;
+  $("#jg").innerHTML = rest.map(h => `<article class="jcard zoom" data-slug="${h.slug}" data-cursor="Baca" data-reveal>
+    ${ph(h, { v: 1 })}<div class="jmeta mono"><span>${fmtDate(h.date)}</span><span>${mins(h)} mnt baca</span></div>
+    <h3>${title(h)}</h3><p>${h.story}</p></article>`).join("");
+
+  /* mode baca */
+  const rd = $("#reader"), rb = $("#rbody");
+  let open = null;
+  const show = (slug, push = true) => {
+    const h = find(slug); if (!h) return;
+    open = h;
+    const i = byDate.indexOf(h), nx = byDate[(i + 1) % byDate.length];
+    rb.innerHTML = `<div class="ph">${visual(h, { v: 0 })}</div>
+      <article class="art"><div class="eyebrow">${fmtDate(h.date)} · ${h.region}</div><h1>${title(h)}</h1>
+      <div class="jmeta mono" style="margin-bottom:34px"><span>${nf(h.elevation)} mdpl</span><span>${h.route}</span><span>${mins(h)} mnt baca</span></div>
+      <div class="prose">${(h.journal && h.journal.length ? h.journal : [h.story]).map(p => `<p>${p}</p>`).join("")}</div>
+      <div class="gear" style="margin:10px 0 0">${(h.highlights || []).map(x => `<span>${x}</span>`).join("")}</div>
+      <div class="art-next"><a class="link" href="${url(h)}">Buka halaman gunung →</a><a class="btn" href="#" id="nxt">Cerita berikutnya: ${nx.name} <span class="arr">↗</span></a></div></article>`;
+    rd.scrollTop = 0; rd.classList.add("open"); rd.setAttribute("aria-hidden", "false"); document.body.classList.add("locked");
+    JP.parallax(rd.querySelector(".ph"), { mouse: false, scroll: false });
+    $("#nxt").onclick = e => { e.preventDefault(); show(nx.slug); };
+    if (push) history.replaceState(null, "", `?p=${h.slug}`);
+  };
+  const close = () => { if (!open) return; rd.classList.remove("open"); rd.setAttribute("aria-hidden", "true"); document.body.classList.remove("locked"); open = null; history.replaceState(null, "", "jurnal.html"); };
+  document.addEventListener("click", e => { const a = e.target.closest("[data-slug]"); if (a && !a.closest("#reader")) show(a.dataset.slug); });
+  $("#rx").onclick = close;
+  document.addEventListener("jp:esc", close);
+  rd.addEventListener("scroll", () => { const m = rd.scrollHeight - rd.clientHeight; rd.style.setProperty("--rp", m > 0 ? (rd.scrollTop / m).toFixed(4) : 0); });
+  const p = new URLSearchParams(location.search).get("p");
+  JP.observe();
+  if (p && find(p)) setTimeout(() => show(p, false), 900);
+})();
+</script>
+</body>
+</html>

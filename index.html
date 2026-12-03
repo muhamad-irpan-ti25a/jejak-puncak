@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beranda — Jejak Puncak</title>
+<meta name="description" content="Arsip pribadi pendakian: gunung, jalur, foto, dan cerita.">
+<meta name="theme-color" content="#0c100f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<noscript><style>.curtain{display:none}[data-reveal],.wi{opacity:1!important;transform:none!important;clip-path:none!important}.sw{opacity:1}</style></noscript>
+</head>
+<body data-page="home">
+<div class="curtain" id="curtain"></div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-stage" id="stage"></div>
+    <div class="wrap hero-in">
+      <div class="eyebrow" data-reveal>Arsip pendakian pribadi</div>
+      <h1 data-split id="heroTitle"></h1>
+      <p class="hero-sub" data-reveal style="--d:500" id="heroSub"></p>
+      <div class="hero-bar" data-reveal style="--d:700">
+        <div class="now">
+          <div class="dots" id="dots"></div>
+          <div><span class="mono muted" style="font-size:.66rem">Sedang ditampilkan</span><b id="nowName"></b><span class="mono muted" id="nowMeta"></span></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn solid" href="ekspedisi.html" data-magnet>Jelajahi ekspedisi <span class="arr">↗</span></a>
+          <a class="btn" href="galeri.html" data-magnet>Buka galeri</a>
+        </div>
+        <div class="scroll-cue mono"><i></i>Gulir</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <section class="marquee" aria-label="Daftar gunung">
+    <div class="mq" id="mq1"></div>
+    <div class="mq rev" id="mq2"></div>
+  </section>
+
+  <!-- PERNYATAAN -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal style="margin-bottom:34px">Tentang arsip ini</div>
+      <p class="statement" id="statement"></p>
+      <div style="margin-top:50px" data-reveal><a class="link" href="tentang.html">Kenali pemilik ransel ini →</a></div>
+    </div>
+  </section>
+
+  <!-- EKSPEDISI PILIHAN -->
+  <section class="sec" style="padding-top:0">
+    <div class="wrap sec-head">
+      <div><div class="eyebrow" data-reveal>Pilihan terbaru</div><h2 data-split>Ekspedisi yang <em>paling kuingat</em></h2></div>
+      <div class="hs-ctl" data-reveal>
+        <button class="round" id="hsP" aria-label="Geser kiri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="round" id="hsN" aria-label="Geser kanan"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="hs-track" id="track" data-cursor="Geser"></div>
+  </section>
+
+  <!-- ANGKA -->
+  <section class="band">
+    <div class="wrap band-grid" id="band"></div>
+  </section>
+
+  <!-- SEKITAR HARI INI -->
+  <section class="sec">
+    <div class="wrap today" id="today"></div>
+  </section>
+
+  <!-- JURNAL -->
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow" data-reveal>Dari jurnal</div><h2 data-split>Cerita dari <em>jalur</em></h2></div>
+        <a class="link" href="jurnal.html" data-reveal>Baca semua catatan →</a>
+      </div>
+      <div class="jrows" id="jrows" data-stagger="90"></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="sec" style="padding-top:0">
+    <div class="wrap"><div class="cta" id="cta" data-reveal="scale"></div></div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script>
+(() => {
+  const { $, HIKES, byDate, nf, pad, url, visual, ph, fmtDate, card, stats, MONTHS } = JP;
+  const S = stats();
+
+  /* hero */
+  const L = PROFILE.heroLines;
+  $("#heroTitle").innerHTML = `<span>${L[0]}</span><br><span class="l2">${L[1]}</span><br><em>${L[2]}</em>`;
+  $("#heroSub").textContent = PROFILE.heroSub;
+  const feats = byDate.slice(0, 3);
+  $("#stage").innerHTML = feats.map((h, i) => `<div class="slide ${i ? "" : "on"}"><div class="ph" style="position:absolute;inset:0">${visual(h, { v: i })}</div></div>`).join("");
+  $("#dots").innerHTML = feats.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+  let cur = 0;
+  const showNow = () => {
+    const h = feats[cur];
+    $("#nowName").textContent = h.name;
+    $("#nowMeta").textContent = `${nf(h.elevation)} mdpl · ${fmtDate(h.date)}`;
+    JP.$$(".slide").forEach((s, i) => s.classList.toggle("on", i === cur));
+    JP.$$("#dots i").forEach((s, i) => { s.classList.remove("on"); void s.offsetWidth; s.classList.toggle("on", i === cur); });
+  };
+  showNow();
+  if (!JP.reduce) setInterval(() => { cur = (cur + 1) % feats.length; showNow(); }, 6000);
+  JP.parallax($("#hero"));
+
+  /* marquee */
+  const mq = (el, rev) => {
+    const items = (rev ? [...HIKES].reverse() : HIKES).map((h, i) => `<span class="${(i + rev) % 2 ? "o" : ""}">${h.name}<sup>${nf(h.elevation)}</sup></span>`).join("");
+    el.innerHTML = items + items + items + items;
+  };
+  mq($("#mq1"), 0); mq($("#mq2"), 1);
+  /* kita duplikasi 4x lalu animasi -50%: cukup 2 set identik, 4 set memastikan lebar layar terisi */
+
+  /* pernyataan */
+  $("#statement").textContent = PROFILE.statement;
+  JP.wordScroll($("#statement"));
+
+  /* slider pilihan */
+  const track = $("#track");
+  track.innerHTML = byDate.slice(0, 6).map(card).join("");
+  const step = () => Math.min(track.clientWidth * .8, 460);
+  $("#hsP").onclick = () => track.scrollBy({ left: -step(), behavior: "smooth" });
+  $("#hsN").onclick = () => track.scrollBy({ left: step(), behavior: "smooth" });
+  let down = false, sx = 0, sl = 0, moved = 0;
+  track.addEventListener("mousedown", e => { down = true; moved = 0; sx = e.pageX; sl = track.scrollLeft; track.classList.add("drag"); });
+  addEventListener("mouseup", () => { down = false; track.classList.remove("drag"); });
+  addEventListener("mousemove", e => { if (!down) return; moved = Math.abs(e.pageX - sx); track.scrollLeft = sl - (e.pageX - sx); });
+  track.addEventListener("click", e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+  track.querySelectorAll("a,img").forEach(el => el.setAttribute("draggable", "false"));
+  track.style.paddingLeft = `max(var(--pad), calc((100vw - 1320px) / 2))`;
+
+  /* angka */
+  $("#band").innerHTML = [
+    [S.total, "Gunung didaki", ""],
+    [S.hi.elevation, `Tertinggi · ${S.hi.name}`, "<small>mdpl</small>"],
+    [S.dist, "Jarak tempuh", "<small>km</small>"],
+    [S.prov, "Provinsi dijelajahi", ""]
+  ].map(([n, l, u]) => `<div data-reveal><b data-count="${n}">0${u}</b><span>${l}</span></div>`).join("");
+
+  /* sekitar hari ini */
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  let best = null;
+  HIKES.forEach(h => {
+    const [y, m, dd] = h.date.split("-").map(Number);
+    let diff = Math.round((new Date(now.getFullYear(), m - 1, dd) - now) / 864e5);
+    if (diff < -183) diff += 365; if (diff > 183) diff -= 365;
+    if (!best || Math.abs(diff) < Math.abs(best.diff)) best = { h, diff, y };
+  });
+  const b = best, yrs = now.getFullYear() - b.y;
+  const when = b.diff === 0 ? "Hari ini" : b.diff > 0 ? `${b.diff} hari lagi` : `${-b.diff} hari lalu`;
+  $("#today").innerHTML = `
+    <a href="${url(b.h)}" data-reveal="mask" data-cursor="Buka" class="zoom">${ph(b.h, { v: 1 })}</a>
+    <div>
+      <div class="eyebrow" data-reveal>Sekitar hari ini · ${when}</div>
+      <h3 data-split>${b.h.name}</h3>
+      <p class="big" data-reveal>${b.h.story}</p>
+      <dl data-reveal>
+        <div><dt>Tanggal</dt><dd>${fmtDate(b.h.date)}</dd></div>
+        <div><dt>Tinggi</dt><dd>${nf(b.h.elevation)} mdpl</dd></div>
+        <div><dt>Jalur</dt><dd>${b.h.route}</dd></div>
+      </dl>
+      <a class="btn solid" href="${url(b.h)}" data-reveal data-magnet>Buka catatan ${yrs > 0 ? `· ${yrs} tahun lalu` : ""} <span class="arr">↗</span></a>
+    </div>`;
+
+  /* jurnal */
+  $("#jrows").innerHTML = byDate.slice(0, 4).map((h, i) => `
+    <a class="jrow" href="jurnal.html?p=${h.slug}" data-cursor="Baca">
+      <span class="n">${pad(i + 1)}</span>
+      <div><h4>${h.name}: ${h.highlights ? h.highlights[0] : h.route}</h4><p>${h.story}</p></div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>`).join("");
+
+  /* CTA */
+  const c = byDate[1] || byDate[0];
+  $("#cta").innerHTML = `${ph(c, { v: 2 })}<div class="cta-in"><div class="eyebrow">Selanjutnya</div><h2>Cerita terbaik <em>belum selesai</em> ditulis.</h2><a class="btn solid" href="tentang.html" data-magnet>Hubungi aku <span class="arr">↗</span></a></div>`;
+
+  JP.observe();
+})();
+</script>
+</body>
+</html>
