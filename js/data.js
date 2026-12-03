@@ -9,22 +9,22 @@ const SITE = {
 };
 
 const PROFILE = {
-  name: "Nama Kamu",
+  name: "Fathan",
   location: "Indonesia",
-  since: 2019,
+  since: 2025,
   heroLines: ["Setiap puncak", "menyimpan satu", "cerita."],
   heroSub: "Arsip pribadi gunung-gunung yang pernah kudaki: jalur, foto, catatan, dan hal-hal kecil yang kubawa pulang.",
   statement: "Gunung bukan sekadar tujuan. Ia tempat aku belajar melangkah pelan, bertahan saat lelah, dan pulang dengan cerita yang tak habis dibagi.",
   bio: [
-    "Aku mulai mendaki tahun 2019 dari sebuah bukit sabana yang ramai, hanya karena ingin melihat matahari terbit dari tempat yang lebih tinggi. Sejak itu, setiap akhir pekan panjang terasa seperti undangan.",
+    "Pendakian pertamaku adalah Gunung Cikuray, tahun 2025. Dari situ aku tahu aku akan terus kembali ke tempat yang lebih tinggi.",
     "Situs ini adalah catatan pribadiku. Bukan untuk memamerkan jumlah puncak, tapi supaya jalur, wajah teman seperjalanan, dan dinginnya subuh tidak hilang begitu saja."
   ],
   quote: "Puncak hanyalah setengah perjalanan. Setengahnya lagi adalah pulang dengan selamat.",
-  gear: ["Carrier 60L", "Tenda dome 2P", "Sleeping bag -5°C", "Matras gulung", "Kompor & nesting", "Headlamp", "Jaket windproof", "Trekking pole", "Power bank", "P3K"],
-  instagram: "https://instagram.com/",
-  github: "https://github.com/",
-  email: "kamu@email.com",
-  photo: ""   // contoh: "img/aku.jpg" (kosong = ilustrasi otomatis)
+  gear: ["Carrier 45L", "Sleeping bag -5°C", "Matras gulung", "Kompor & nesting", "Headlamp", "Jaket windproof", "Trekking pole", "Power bank", "P3K"],
+  instagram: "https://instagram.com/inimanusiiia_",
+  github: "https://github.com/muhamad-irpan-ti25a",
+  email: "muhamad.irpan260626@gmail.com",
+  photo: "img/aku.jpg"   // contoh: "img/aku.jpg" (kosong = ilustrasi otomatis)
 };
 
 /*
