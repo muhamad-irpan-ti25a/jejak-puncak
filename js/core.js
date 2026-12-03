@@ -155,8 +155,19 @@ ${layers.map((l, i) => `<g class="ly" data-depth="${l.depth}"><path d="${l.d}" f
     $$("[data-split]", root).forEach(el => { if (!el.dataset.done) { el.dataset.done = 1; splitNode(el, { n: 0 }); } });
     $$("[data-count]", root).forEach(el => { if (!el.firstChild) el.textContent = "0"; });
     $$("[data-stagger]", root).forEach(p => [...p.children].forEach((c, i) => { if (!c.hasAttribute("data-reveal")) c.setAttribute("data-reveal", ""); c.style.setProperty("--d", i * (+p.dataset.stagger || 80)); }));
-    $$("[data-reveal],[data-split],[data-count],[data-bars]", root).forEach(el => { if (!el._o) { el._o = 1; io.observe(el); } });
+    $$("[data-reveal],[data-split],[data-count],[data-bars]", root).forEach(el => {
+      if (el._o) return; el._o = 1;
+      /* efek "tirai" memotong elemennya sendiri sampai tak terlihat, jadi yang diamati induknya */
+      if (el.dataset.reveal === "mask" && el.parentElement) {
+        const p = el.parentElement; (p._mk = p._mk || []).push(el); ioMask.observe(p);
+      } else io.observe(el);
+    });
   }
+  const ioMask = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    (e.target._mk || []).forEach(m => m.classList.add("is-in"));
+    ioMask.unobserve(e.target);
+  }), { threshold: .1, rootMargin: "0px 0px -6% 0px" });
   io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const el = e.target; el.classList.add("is-in"); io.unobserve(el);
