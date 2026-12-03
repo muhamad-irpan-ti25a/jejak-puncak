@@ -246,7 +246,6 @@ ${layers.map((l, i) => `<g class="ly" data-depth="${l.depth}"><path d="${l.d}" f
   <aside class="menu-prev">${NAV.map((n, i) => `<div class="pv ${i === 0 ? "on" : ""}" data-i="${i}"><div class="ph" style="position:absolute;inset:0">${visual(prevHikes[i], { v: i % 3 })}</div><div class="pv-cap"><span class="mono" style="color:var(--ember)">${pad(i + 1)} / ${pad(NAV.length)}</span><p>${n[2]}</p></div></div>`).join("")}</aside>
   <div class="menu-foot"><span>${SITE.motto}</span><span>${PROFILE.name} · ${PROFILE.location}</span></div>
 </div></div>
-<div class="cur"><div class="cur-ring"><span></span></div><div class="cur-dot"></div></div>
 <div class="toast" id="toast"></div>`);
 
   const hdr = $("#hdr"), menu = $("#menu");
@@ -324,27 +323,6 @@ ${layers.map((l, i) => `<g class="ly" data-depth="${l.depth}"><path d="${l.d}" f
     const typing = /INPUT|TEXTAREA|SELECT/.test(d.activeElement.tagName);
     if (!typing && (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"))) { e.preventDefault(); sOpen(); }
   });
-
-  /* ---------- Kursor ---------- */
-  if (fine && !reduce) {
-    d.documentElement.classList.add("has-cur");
-    const ring = $(".cur-ring"), dot = $(".cur-dot"), lab = $(".cur-ring span");
-    let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
-    addEventListener("mousemove", e => { x = e.clientX; y = e.clientY; dot.style.transform = `translate(${x}px,${y}px)`; }, { passive: true });
-    (function loop() { rx += (x - rx) * .16; ry += (y - ry) * .16; ring.parentElement.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
-    d.addEventListener("mouseover", e => {
-      const lbl = e.target.closest("[data-cursor]");
-      const hov = e.target.closest("a,button,input,select,.chip,[data-hover]");
-      ring.classList.toggle("lbl", !!lbl); ring.classList.toggle("hov", !!hov && !lbl);
-      if (lbl) lab.textContent = lbl.dataset.cursor;
-    });
-    d.addEventListener("mouseleave", () => ring.classList.remove("lbl", "hov"));
-    d.addEventListener("mousemove", e => {
-      const m = e.target.closest("[data-magnet]");
-      $$("[data-magnet]").forEach(b => { if (b !== m) b.style.transform = ""; });
-      if (m) { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; }
-    });
-  }
 
   /* ---------- Toast ---------- */
   let tt;

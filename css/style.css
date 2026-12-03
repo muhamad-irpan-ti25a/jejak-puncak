@@ -40,9 +40,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:400;op
 
 /* ---------- Header & menu ---------- */
 .hdr{position:fixed;inset:0 0 auto;z-index:120;display:flex;justify-content:space-between;align-items:center;padding:20px var(--pad);transition:transform .55s var(--ease),background .4s,padding .4s}
-.hdr.scrolled{background:rgba(12,16,15,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding-block:12px}
+.hdr.scrolled{background:var(--ink);border-bottom:1px solid var(--line);padding-block:12px}
 .hdr.hide{transform:translateY(-100%)}
-body.menu-open .hdr{transform:none;background:transparent;backdrop-filter:none}
+body.menu-open .hdr{transform:none;background:var(--ink-2);border-bottom-color:transparent}
 .hdr::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:calc(var(--p,0)*100%);background:var(--ember)}
 .brand{font-family:var(--serif);font-size:1.3rem;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .brand i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;transition:transform .6s var(--ease),border-color .3s}
@@ -75,17 +75,6 @@ body.menu-open .menu-link{opacity:1;transform:none;transition-delay:calc(.25s + 
 .menu-prev .pv-cap{position:absolute;left:0;right:0;bottom:0;padding:70px 26px 24px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 .menu-prev .pv-cap p{font-family:var(--serif);font-size:1.5rem;line-height:1.2;max-width:22ch;margin-top:6px}
 .menu-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:20px}
-
-/* ---------- Kursor ---------- */
-.cur{position:fixed;left:0;top:0;z-index:450;pointer-events:none;mix-blend-mode:normal;display:none}
-html.has-cur .cur{display:block}
-html.has-cur,html.has-cur a,html.has-cur button{cursor:none}
-.cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--ember)}
-.cur-ring{width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:1px solid rgba(239,233,220,.5);display:grid;place-items:center;transition:width .4s var(--ease),height .4s var(--ease),margin .4s var(--ease),background .3s,border-color .3s}
-.cur-ring span{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);opacity:0;transition:opacity .25s}
-.cur-ring.hov{width:64px;height:64px;margin:-32px 0 0 -32px;border-color:var(--ember)}
-.cur-ring.lbl{width:92px;height:92px;margin:-46px 0 0 -46px;background:var(--ember);border-color:var(--ember)}
-.cur-ring.lbl span{opacity:1}
 
 /* ---------- Tombol & elemen kecil ---------- */
 .btn{display:inline-flex;align-items:center;gap:12px;padding:15px 26px;border-radius:99px;font-weight:500;font-size:.95rem;border:1px solid var(--line-2);position:relative;overflow:hidden;isolation:isolate;transition:color .4s,border-color .4s,transform .4s var(--ease)}
